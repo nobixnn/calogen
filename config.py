@@ -1,0 +1,142 @@
+import re
+from os import getenv
+
+from dotenv import load_dotenv
+from pyrogram import filters
+
+load_dotenv()
+
+# Get this value from my.telegram.org/apps
+API_ID = int(getenv("API_ID"))
+API_HASH = getenv("API_HASH")
+
+# Get your token from @BotFather on Telegram.
+BOT_TOKEN = getenv("BOT_TOKEN")
+
+# Get your mongo url from cloud.mongodb.com
+MONGO_DB_URI = getenv("MONGO_DB_URI", None)
+MONGO_DB_NAME = getenv("MONGO_DB_NAME", "Stranger")
+
+# Vars For API End Pont.
+YTPROXY_URL = getenv("YTPROXY_URL", 'https://tgapi.xbitcode.com') ## xBit Music Endpoint.
+YT_API_KEY = getenv("YT_API_KEY" , None ) ## Get your api key from https://music.xbitcode.com
+STREAMING = getenv("STREAMING" , False )
+
+# Playback mode: "download" | "stream" | "hybrid".
+#   download -> fetch the file, then hand the local path to pytgcalls (best quality, slowest start).
+#   stream   -> hand the media URL straight to pytgcalls (fastest start, can be laggy).
+#   hybrid   -> stream the current song instantly, and pre-download the *next* queued song in the
+#               background while it plays (upgrades to the local file if the download finishes in
+#               time, otherwise streams its URL). Falls back to the old STREAMING flag if unset.
+def _resolve_playback_mode():
+    mode = str(getenv("PLAYBACK_MODE", "") or "").strip().lower()
+    if mode in ("download", "stream", "hybrid"):
+        return mode
+    # Back-compat: honour the legacy STREAMING flag when PLAYBACK_MODE is not set.
+    return "stream" if str(STREAMING).strip().lower() in ("true", "1", "yes", "on") else "download"
+
+PLAYBACK_MODE = _resolve_playback_mode()
+
+## Other vaes
+DURATION_LIMIT_MIN = int(getenv("DURATION_LIMIT", 300))
+
+# Chat id of a group for logging bot's activities
+LOGGER_ID = int(getenv("LOGGER_ID"))
+
+# Get this value from @FallenxBot on Telegram by /id
+OWNER_ID = int(getenv("OWNER_ID"))
+
+## Fill these variables if you're deploying on heroku.
+# Your heroku app name
+HEROKU_APP_NAME = getenv("HEROKU_APP_NAME")
+# Get it from http://dashboard.heroku.com/account
+HEROKU_API_KEY = getenv("HEROKU_API_KEY")
+
+# Bot identifier for VPS deployments (used by external bot manager)
+# Set this to a unique name like 'mybot1' or your bot's username
+BOT_ID = getenv("BOT_ID", None)
+
+UPSTREAM_REPO = getenv(
+    "UPSTREAM_REPO",
+    "https://github.com/anuragy89/calogen.git",
+)
+UPSTREAM_BRANCH = getenv("UPSTREAM_BRANCH", "main")
+GIT_TOKEN = getenv(
+    "GIT_TOKEN", None
+)  # Fill this variable if your upstream repository is private
+
+SUPPORT_CHANNEL = getenv("SUPPORT_CHANNEL", "https://t.me/RENTAL_ZONE")
+SUPPORT_CHAT = getenv("SUPPORT_CHAT", "https://t.me/randomlychats")
+
+# Set this to True if you want the assistant to automatically leave chats after an interval
+AUTO_LEAVING_ASSISTANT = bool(getenv("AUTO_LEAVING_ASSISTANT", True))
+ASSISTANT_LEAVE_TIME = int(getenv("ASSISTANT_LEAVE_TIME",  5400))
+
+
+# Get this credentials from https://developer.spotify.com/dashboard
+SPOTIFY_CLIENT_ID = getenv("SPOTIFY_CLIENT_ID", "1c21247d714244ddbb09925dac565aed")
+SPOTIFY_CLIENT_SECRET = getenv("SPOTIFY_CLIENT_SECRET", "709e1a2969664491b58200860623ef19")
+
+
+# Maximum limit for fetching playlist's track from youtube, spotify, apple links.
+PLAYLIST_FETCH_LIMIT = int(getenv("PLAYLIST_FETCH_LIMIT", 25))
+
+
+# Telegram audio and video file size limit (in bytes)
+TG_AUDIO_FILESIZE_LIMIT = int(getenv("TG_AUDIO_FILESIZE_LIMIT", 204857600))
+TG_VIDEO_FILESIZE_LIMIT = int(getenv("TG_VIDEO_FILESIZE_LIMIT", 2073741824))
+# Checkout https://www.gbmb.org/mb-to-bytes for converting mb to bytes
+
+# Get your pyrogram v2 session from @SessionFatherBot on Telegram
+STRING1 = getenv("STRING_SESSION", None)
+STRING2 = getenv("STRING_SESSION2", None)
+STRING3 = getenv("STRING_SESSION3", None)
+STRING4 = getenv("STRING_SESSION4", None)
+STRING5 = getenv("STRING_SESSION5", None)
+
+
+BANNED_USERS = filters.user()
+adminlist = {}
+lyrical = {}
+votemode = {}
+autoclean = []
+confirmer = {}
+
+START_IMG_URL = ["https://files.catbox.moe/bdl8ow.jpg",
+                 "https://files.catbox.moe/aqh8vj.jpg",
+                 "https://files.catbox.moe/bdl8ow.jpg"]
+    
+PING_IMG_URL = getenv(
+    "PING_IMG_URL", "https://files.catbox.moe/iorcd7.jpg"
+)
+PLAYLIST_IMG_URL = "https://files.catbox.moe/bdl8ow.jpg"
+STATS_IMG_URL = "https://files.catbox.moe/bdl8ow.jpg"
+TELEGRAM_AUDIO_URL = "https://files.catbox.moe/bdl8ow.jpg"
+TELEGRAM_VIDEO_URL = "https://files.catbox.moe/bdl8ow.jpg"
+STREAM_IMG_URL = "https://files.catbox.moe/bdl8ow.jpg"
+SOUNCLOUD_IMG_URL = "https://files.catbox.moe/bdl8ow.jpg"
+YOUTUBE_IMG_URL = "https://files.catbox.moe/bdl8ow.jpg"
+SPOTIFY_ARTIST_IMG_URL = "https://files.catbox.moe/bdl8ow.jpg"
+SPOTIFY_ALBUM_IMG_URL = "https://files.catbox.moe/bdl8ow.jpg"
+SPOTIFY_PLAYLIST_IMG_URL = "https://files.catbox.moe/bdl8ow.jpg"
+
+
+def time_to_seconds(time):
+    stringt = str(time)
+    return sum(int(x) * 60**i for i, x in enumerate(reversed(stringt.split(":"))))
+
+
+DURATION_LIMIT = int(time_to_seconds(f"{DURATION_LIMIT_MIN}:360"))
+
+
+if SUPPORT_CHANNEL:
+    if not re.match("(?:http|https)://", SUPPORT_CHANNEL):
+        raise SystemExit(
+            "[ERROR] - Your SUPPORT_CHANNEL url is wrong. Please ensure that it starts with https://"
+        )
+
+if SUPPORT_CHAT:
+    if not re.match("(?:http|https)://", SUPPORT_CHAT):
+        raise SystemExit(
+            "[ERROR] - Your SUPPORT_CHAT url is wrong. Please ensure that it starts with https://"
+        )
